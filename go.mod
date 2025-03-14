@@ -7,7 +7,7 @@ require (
 	github.com/kordar/dig-starter v0.0.1
 	github.com/kordar/ginsys v0.2.1
 	github.com/kordar/gocfg v0.0.9
-	github.com/kordar/gocfg-load-module v0.0.5
+	github.com/kordar/gocfg-load-module v0.0.10
 	github.com/kordar/gotrans v0.1.0
 	github.com/kordar/govalidator v0.1.2
 	go.uber.org/dig v1.18.0

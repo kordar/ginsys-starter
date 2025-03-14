@@ -4,6 +4,7 @@ import (
 	"github.com/gin-gonic/gin"
 	digstarter "github.com/kordar/dig-starter"
 	"github.com/kordar/ginsys"
+	"github.com/kordar/gocfg"
 	gocfgmodule "github.com/kordar/gocfg-load-module"
 	"github.com/kordar/gotrans"
 	"github.com/kordar/govalidator"
@@ -16,6 +17,7 @@ type GinServerParam struct {
 	Trans         []gotrans.GoTranslation    `group:"gotrans"`
 	Validations   []govalidator.IValidation  `group:"govalidator"`
 	RouterGroupFn []func(router *gin.Engine) `group:"router-group"`
+	CfgGroup      []gocfg.Cfg                `group:"cfg-group"`
 }
 
 func Server() {
@@ -35,8 +37,8 @@ func Server() {
 	server.Start()
 }
 
-func ServerStarter(starters []gocfgmodule.GoCfgModule) {
-	InitStarter(starters)
+func ServerStarter(starters []gocfgmodule.GoCfgModule, requirements []string, dependency []string) {
+	InitStarter(starters, requirements, dependency)
 	// 注入配置参数
 	serverProvider()
 	Server()

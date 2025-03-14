@@ -4,25 +4,28 @@ import (
 	"github.com/kordar/gocfg"
 )
 
-func InitDefaultConfig() {
-	InitConfig("default", "./conf", "")
+func InitDefaultConfig(envs ...string) {
+	envs = append(envs, "profile")
+	gocfg.InitEnv("GINSYS", envs...)
+	InitConfig("./conf", "", "ini", "yml", "yaml", "toml")
 }
 
-func InitDefaultI18nConfig() {
-	InitConfig("default", "./conf", "language")
+func InitDefaultI18nConfig(envs ...string) {
+	envs = append(envs, "profile")
+	gocfg.InitEnv("GINSYS", envs...)
+	InitConfig("./conf", "./language", "ini", "yml", "yaml", "toml")
 }
 
-func InitConfig(group string, dir string, language string) {
-	InitConfigWithParam(group, dir, language, []string{"ini", "yml", "yaml", "toml"})
+func InitConfig(dir string, language string, exts ...string) {
+	InitConfigWithParam(dir, language, exts)
 }
 
-func InitConfigWithParam(group string, dir string, language string, exts []string) {
+func InitConfigWithParam(dir string, language string, exts []string) {
 
 	if language != "" {
-		gocfg.InitConfigWithParentDir(language, exts...)
+		gocfg.InitConfigWithSubDir(language, exts...)
 		I18nEnabled = true
 	}
 
-	gocfg.InitConfigWithDir(group, dir, exts...)
-	ActiveGroup = group
+	gocfg.InitConfigWithDir(dir, exts...)
 }

@@ -14,6 +14,5 @@ var (
 )
 
 var (
-	ActiveGroup = "default"
 	I18nEnabled bool
 )
