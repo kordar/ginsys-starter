@@ -43,3 +43,12 @@ func ServerStarter(starters []gocfgmodule.GoCfgModule, requirements []string, de
 	serverProvider()
 	Server()
 }
+
+func ServerStarterWithDefaultConfig(starters []gocfgmodule.GoCfgModule, requirements []string, dependency []string, enableI18n bool, envs ...string) {
+	if enableI18n {
+		InitDefaultI18nConfig(envs...)
+	} else {
+		InitDefaultConfig(envs...)
+	}
+	ServerStarter(starters, requirements, dependency)
+}

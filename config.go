@@ -4,14 +4,23 @@ import (
 	"github.com/kordar/gocfg"
 )
 
+func normalizeEnvs(envs []string) []string {
+	for _, e := range envs {
+		if e == "profile" {
+			return envs
+		}
+	}
+	return append(envs, "profile")
+}
+
 func InitDefaultConfig(envs ...string) {
-	envs = append(envs, "profile")
+	envs = normalizeEnvs(envs)
 	gocfg.InitEnv("GINSYS", envs...)
 	InitConfig("./conf", "", "ini", "yml", "yaml", "toml")
 }
 
 func InitDefaultI18nConfig(envs ...string) {
-	envs = append(envs, "profile")
+	envs = normalizeEnvs(envs)
 	gocfg.InitEnv("GINSYS", envs...)
 	InitConfig("./conf", "./language", "ini", "yml", "yaml", "toml")
 }
@@ -22,9 +31,9 @@ func InitConfig(dir string, language string, exts ...string) {
 
 func InitConfigWithParam(dir string, language string, exts []string) {
 
-	if language != "" {
+	I18nEnabled = language != ""
+	if I18nEnabled {
 		gocfg.InitConfigWithSubDir(language, exts...)
-		I18nEnabled = true
 	}
 
 	gocfg.InitConfigWithDir(dir, exts...)

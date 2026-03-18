@@ -14,5 +14,16 @@ var (
 )
 
 var (
-	I18nEnabled bool
+	I18nEnabled     bool
+	LocaleHeaderKey = "Locale"
+	DefaultLocale   = "zh"
 )
+
+func SetLocale(headerKey string, defaultLocale string) {
+	if headerKey != "" {
+		LocaleHeaderKey = headerKey
+	}
+	if defaultLocale != "" {
+		DefaultLocale = defaultLocale
+	}
+}

@@ -11,12 +11,16 @@ import (
 
 func serverProvider() {
 	digstarter.ProvideE(func() (gin.HandlerFunc, error) {
+		return middleware.RecoveryMiddleware(), nil
+	}, dig.Group(ServerMiddlewareIocGroup.Value()))
+
+	digstarter.ProvideE(func() (gin.HandlerFunc, error) {
 		return middleware.CorsMiddleware(), nil
 	}, dig.Group(ServerMiddlewareIocGroup.Value()))
 
 	if I18nEnabled {
 		digstarter.ProvideE(func() (gin.HandlerFunc, error) {
-			return resp.TransLocaleMiddleware("Locale", "zh"), nil
+			return resp.TransLocaleMiddleware(LocaleHeaderKey, DefaultLocale), nil
 		}, dig.Group(ServerMiddlewareIocGroup.Value()))
 
 		digstarter.ProvideE(func() (gotrans.GoTranslation, error) {

@@ -2,11 +2,12 @@ package ginsys_starter
 
 import (
 	"github.com/kordar/gocfg"
-	"github.com/kordar/gocfg-load-module"
+	gocfgmodule "github.com/kordar/gocfg-load-module"
 )
 
 func DestroyStarter() {
 	gocfgmodule.Destroy()
+	I18nEnabled = false
 }
 
 func InitStarter(starters []gocfgmodule.GoCfgModule, requirements []string, dependency []string) {
@@ -15,6 +16,5 @@ func InitStarter(starters []gocfgmodule.GoCfgModule, requirements []string, depe
 		gocfgmodule.Register(starter, dependency...)
 	}
 	gocfgmodule.RefreshDepends(nil)
-	// 解析组件
 	gocfgmodule.ResolveAll(gocfg.AllSections())
 }
