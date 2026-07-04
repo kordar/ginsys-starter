@@ -1,163 +1,104 @@
-# ginsys
+# ginsys-starter
 
-基于 Gin 的一组“开箱即用”增强能力，聚合了：
+`ginsys-starter` 是 [`github.com/kordar/ginsys`](../../packages/ginsys) 的装配层，用“分组注入 + 约定配置”的方式，把路由、中间件、翻译器、自定义校验、响应运行时等组件组装成一个可启动的 Gin HTTP 服务。
 
-- 服务启动封装（GinServer）
-- Validator 自定义校验与多语言翻译集成
-- 统一 JSON 返回结构 + i18n
-- 常用中间件（Recovery/CORS/Locale 处理）
-- 面向 gocrud 的资源（resource）HTTP 封装
+本仓库同时提供两套接入方式：
+
+- **Fx 版（推荐）**：[`github.com/kordar/ginsys-starter/fx/v2`](./fx) — 面向 `go.uber.org/fx` 的容器装配与生命周期管理
+- **Dig 版（兼容）**：`github.com/kordar/ginsys-starter` — 面向 `go.uber.org/dig` 的启动封装（保留以兼容历史用法）
+
+Go 版本：`go1.25+`
 
 ## 安装
 
 ```bash
-go get github.com/kordar/ginsys@latest
+# Fx 版（推荐）
+go get github.com/kordar/ginsys-starter/fx/v2
+
+# Dig 版（兼容）
+go get github.com/kordar/ginsys-starter
 ```
 
-Go 版本：`go1.18+`
+## 配置约定
 
-## 快速开始
+服务监听地址默认从配置读取：
 
-下面示例演示：
+- `server.host`
+- `server.port`
 
-- 初始化 i18n 配置（从 `language/` 目录加载 ini/toml/yaml）
-- 初始化 JSON 返回结构与 i18n Response
-- 启用 Validator 翻译器（中英）
-- 注入中间件（Recovery、Locale 转换、CORS）
-- 添加自定义校验
+Gin 运行模式从系统配置读取：
+
+- `gin_mode`（`debug` / `test` / `release`）
+
+## Fx 版（推荐）
+
+Fx 版的详细文档见：[`fx/README.md`](./fx/README.md)。
+
+### 最小可运行示例
 
 ```go
 package main
 
 import (
-	"fmt"
-
 	"github.com/gin-gonic/gin"
-	"github.com/go-playground/validator/v10"
-
-	"github.com/kordar/ginsys"
-	"github.com/kordar/ginsys/middleware"
-	"github.com/kordar/ginsys/resp"
-	"github.com/kordar/ginsys/util"
-
-	"github.com/kordar/gocfg"
-	"github.com/kordar/goframework_resp"
-	"github.com/kordar/gotrans"
+	ginsysstarterfx "github.com/kordar/ginsys-starter/fx/v2"
 )
 
-type DemoForm struct {
-	Name string `json:"name" binding:"required,tom"`
-}
-
-type ValidTom struct{}
-
-func (v ValidTom) DefaultTpl() (tpl string, override bool) { return "", true }
-func (v ValidTom) Tpl() (section string, key string)       { return "dictionary", "ttt" }
-func (v ValidTom) I18n(fe validator.FieldError, locale string) []string {
-	return nil
-}
-func (v ValidTom) Tag() string { return "tom" }
-func (v ValidTom) Valid(fl validator.FieldLevel) bool {
-	fmt.Println("value:", fl.Field().String())
-	return false
-}
-
-func router(r *gin.Engine) *gin.Engine {
-	r.GET("/hello", func(ctx *gin.Context) {
-		goframework_resp.Success(ctx, "success", nil)
-	})
-	r.POST("/tt", func(ctx *gin.Context) {
-		var f DemoForm
-		if err := util.DefaultGetValidParams(ctx, &f); err != nil {
-			goframework_resp.Error(ctx, err, nil)
-			return
-		}
-		goframework_resp.Success(ctx, "success", nil)
-	})
-	return r
-}
-
 func main() {
-	gocfg.InitConfigWithParentDir("language", "ini")
-
-	resp.InitJsonResp001()
-	resp.InitI18nResponse()
-
-	ginsys.NewGinServer().
-		Router(router).
-		OpenValidateAndTranslations(gotrans.NewEnTranslation(), gotrans.NewZhTranslation()).
-		Middleware(
-			middleware.RecoveryMiddleware(),
-			resp.TransLocaleMiddleware("Locale", "zh"),
-		).
-		AddValidate(ValidTom{}).
-		Middleware(middleware.CorsMiddleware()).
-		StartD("0.0.0.0", "9099")
+	app := ginsysstarterfx.NewApp(
+		ginsysstarterfx.AppConfig{
+			AutoStart:  true,
+			EnableI18n: true,
+		},
+		ginsysstarterfx.ProvideRouterGroup(func(r *gin.Engine) {
+			r.GET("/ping", func(c *gin.Context) {
+				c.Status(200)
+			})
+		}),
+	)
+	app.Run()
 }
 ```
 
-请求示例（指定语言）：
+### 可观测性埋点（HTTP）
 
-```bash
-curl -X POST http://localhost:9099/tt \
-  -H 'Content-Type: application/json' \
-  -H 'Locale: zh-CN' \
-  -d '{"name":"abc"}'
+`ginsys` 的请求级埋点已经收口在中间件里（Tracing/Metrics/AccessLog）。在 Fx 中接入时，建议显式注册（避免默认中间件链“越用越重”）：
+
+```go
+import (
+	ginsysmiddleware "github.com/kordar/ginsys/middleware"
+)
+
+app := ginsysstarterfx.NewApp(
+	ginsysstarterfx.AppConfig{AutoStart: true},
+	ginsysstarterfx.ProvideMiddleware(ginsysmiddleware.TracingMiddleware()),
+	ginsysstarterfx.ProvideMiddleware(ginsysmiddleware.MetricsMiddleware()),
+	ginsysstarterfx.ProvideMiddleware(ginsysmiddleware.AccessLogMiddleware(nil)),
+)
 ```
 
-## 目录结构
+要让 Metrics/Trace 生效，需要在应用层设置全局 OpenTelemetry Provider（推荐使用项目内的 `o11y-starter` / `o11y` 体系）。
 
-- `ginserver.go`：GinServer，封装 Gin Engine 的创建/中间件/路由/启动，以及校验与翻译集成
-- `resp/`：统一响应与 i18n（可通过 Header Locale 选择语言）
-- `middleware/`：Recovery、CORS 等
-- `resource/`：面向 `gocrud.ResourceManager` 的 REST 风格处理函数封装
-- `util/`：常用工具（绑定校验触发、读取 i18n 配置）
-- `tenant/`：租户相关全局配置
+## Dig 版（兼容）
 
-## 响应与国际化（resp）
+Dig 版使用 `dig-starter` 做分组聚合，核心入口在：
 
-常用初始化组合：
+- `Server()`：直接启动（要求你已自行完成配置初始化与依赖注入注册）
+- `ServerStarter(starters, requirements, dependency)`：先按模块装配，再启动
+- `ServerStarterWithDefaultConfig(starters, requirements, dependency, enableI18n, envs...)`：先加载默认配置（可选 i18n），再装配并启动
 
-- `resp.InitJsonResp001()`：注册统一 JSON 输出结构
-- `resp.InitI18nResponse()`：为 success/error/valid 等响应注册 i18n 输出逻辑
-- `resp.TransLocaleMiddleware(key, defaultLocale)`：将外部 locale（如 `zh-CN`）映射为翻译器实际注册的 locale（默认映射：`zh-CN -> zh`）
+### 分组注入模型
 
-默认读取 Header：`Locale`，默认语言：`en`。可用：
+通过 `dig` 的 group 聚合以下扩展点：
 
-- `resp.SetHeaderKey("Locale")`
-- `resp.SetDefaultLocale("en")`
-- `resp.SetTransLocaleMapValue("zh-CN", "zh")`
+- 路由：`router-group` 类型 `func(*gin.Engine)`
+- 中间件：`middleware` 类型 `gin.HandlerFunc`
+- 翻译器：`gotrans` 类型 `gotrans.GoTranslation`
+- 自定义校验：`govalidator` 类型 `govalidator.IValidation`
 
-## 校验与翻译
+对应常量在 `global.go`：
 
-- `NewGinServer/NewGinEngineServer` 会将 Gin 内置 validator 引擎注入到 `govalidator`
-- `OpenValidateAndTranslations(...)` 会初始化 `gotrans` 的翻译器集合
-- `AddValidate(...)` 支持注册自定义校验，并在翻译器已初始化时，将校验的 i18n 文案绑定到 validator
-
-## gocrud 资源封装（resource）
-
-`resource` 包提供了一组可直接挂到 Gin 路由上的处理函数（按 `:apiName` 分发），内部使用 `resource.Manager`（`gocrud.ResourceManager`）执行 CRUD。
-
-处理函数：
-
-- `resource.GetInfo`
-- `resource.GetList`
-- `resource.Add`
-- `resource.Update`
-- `resource.Delete`
-- `resource.Edit`
-- `resource.Configs`
-- `resource.Upload`
-- `resource.Download`
-
-你需要按 `gocrud` 的方式提前为 `resource.Manager` 配置资源、驱动与执行器。
-
-其中 `Upload/Download` 依赖资源服务实现以下可选接口：
-
-- `resource.UploadResourceService`：`Upload(body gocrud.FormBody) (obj any, err error)`
-- `resource.DownloadResourceService`：`Download(body gocrud.SearchBody) error`
-
-当资源服务未实现对应接口时，接口会返回明确错误提示：
-
-- upload：`upload is not supported: please implement the UploadResourceService interface`
-- download：`download is not supported: please implement the DownloadResourceService interface`
+- `RouterIocGroup`
+- `ServerMiddlewareIocGroup`
+- `ServerTransIocGroup`
+- `ServerValidateIocGroup`
