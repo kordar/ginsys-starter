@@ -47,8 +47,8 @@ github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnr
 github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
 github.com/klauspost/cpuid/v2 v2.3.0 h1:S4CRMLnYUhGeDFDqkGriYKdfoFlDnMtqTiI/sFzhA9Y=
 github.com/klauspost/cpuid/v2 v2.3.0/go.mod h1:hqwkgyIinND0mEev00jJYCxPNVRVXFQeu1XKlok6oO0=
-github.com/kordar/ginsys v0.2.11 h1:KCLOVYUDt6rgpI+c2SzkTFbWcsAosiMfCdb6jpJjsA8=
-github.com/kordar/ginsys v0.2.11/go.mod h1:KLhn/gGcgRzfpeI5nf/P6qevTx/engOg+olZqh8Uzx8=
+github.com/kordar/ginsys v0.2.12 h1:FOsiQNDdPnQ7YCbbuhnvJwlaVihNLaZaNwKvCTUxf5k=
+github.com/kordar/ginsys v0.2.12/go.mod h1:8grjJNWHnDHKpNcAkZ/4BTsxpQQirdm4MH6ac/ORaWM=
 github.com/kordar/gocfg v0.2.2 h1:E4CGrq+HBTLSHY4xmBCptk1GJs7HmiZ9TgUWn0KZJ8k=
 github.com/kordar/gocfg v0.2.2/go.mod h1:8H5IuSsE31uMfLfSuPzj+dbjvP3obBTZJnll0zX4dgI=
 github.com/kordar/gocfg-load-module/fx/v2 v2.0.0 h1:KEU6sZy833IDQhG8r1PAvFnpVaQ0Fo/v+eyzvVSdLik=

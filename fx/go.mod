@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/gin-gonic/gin v1.12.0
-	github.com/kordar/ginsys v0.2.11
+	github.com/kordar/ginsys v0.2.12
 	github.com/kordar/gocfg v0.2.2
 	github.com/kordar/gocfg-load-module/fx/v2 v2.0.0
 	github.com/kordar/gotrans v0.2.0
