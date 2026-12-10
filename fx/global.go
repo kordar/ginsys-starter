@@ -19,6 +19,9 @@ var (
 	I18nEnabled     bool
 	LocaleHeaderKey = "Locale"
 	DefaultLocale   = "zh"
+	// LanguageDir / LanguageExts 供 FileSource 使用（由 InitConfig* 在启用 i18n 时写入）。
+	LanguageDir  = "./language"
+	LanguageExts = []string{"ini", "yml", "yaml", "toml"}
 )
 
 func SetLocale(headerKey string, defaultLocale string) {

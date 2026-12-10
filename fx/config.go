@@ -30,9 +30,14 @@ func InitConfig(dir string, language string, exts ...string) {
 }
 
 func InitConfigWithParam(dir string, language string, exts []string) {
+	// I18nEnabled 仅打开中间件与 Catalog 启动；语言文件由 i18n.FileSource 经 Catalog 加载，
+	// 便于数据库 / 配置中心等更高优先级 Source 覆盖。
 	I18nEnabled = language != ""
 	if I18nEnabled {
-		gocfg.InitConfigWithSubDir(language, exts...)
+		LanguageDir = language
+		if len(exts) > 0 {
+			LanguageExts = append([]string(nil), exts...)
+		}
 	}
 
 	gocfg.InitConfigWithDir(dir, exts...)
